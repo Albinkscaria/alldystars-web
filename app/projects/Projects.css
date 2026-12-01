@@ -1,0 +1,4 @@
+/* The Work page is "Every project, an open tab" (components/WorkTabs); it
+   clears the fixed header itself with var(--header-h). */
+/* the section meets the footer without a gap of page background */
+.projects-page .site-footer{ margin-top:0; }

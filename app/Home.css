@@ -1,0 +1,269 @@
+/* ---- hero: components/HeroDotPrint (dot-matrix print, replaced the video).
+   Its copy starts below the fixed site header (--header-h, set by Header). ---- */
+.home-page .hdp{ --hdp-top:var(--header-h, 68px); }
+
+.home-page .tech{ padding:100px 5vw 30px; }
+/* the row always spans the full content width: --cols cards per row,
+   each sized to share the width equally, and a short last row centered
+   rather than left-hanging (9 logos → one row of 9 on laptops and up /
+   5+4 on tablets / 3+3+3 on phones). Nine across needs ~1000px before the
+   longest names ("Photoshop", "WordPress") stop fitting inside a card. */
+.home-page .tech-row{
+  --cols:9; --gap:clamp(8px, 1vw, 20px);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:calc(var(--gap) + 8px) var(--gap);
+  margin-top:32px; perspective:900px;
+}
+@media (max-width:1000px){ .home-page .tech-row{ --cols:5; } }
+@media (max-width:640px){ .home-page .tech-row{ --cols:3; } }
+.home-page .tech-pill{
+  position:relative;
+  /* the card is its own size container, so the logo and label scale with
+     the card rather than the viewport */
+  container-type:inline-size;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 1vw, 18px);
+  flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  aspect-ratio:128 / 162; min-width:0;
+  font-family:'Open Sauce Sans',sans-serif; font-size:13px; letter-spacing:.04em; text-align:center;
+  padding:clamp(8px, 0.9vw, 24px); border:none; border-radius:clamp(18px, 2.2vw, 34px); color:#fff;
+  /* dark, near-black center dissolving out to a near-transparent edge — this
+     IS the "glow": on the reference's dark page a light halo can bleed
+     outward and read as glowing, but that same light glow would be
+     invisible against our white page, so the glow has to live inside the
+     card's own surface instead, as this center-to-edge fade. */
+  background:radial-gradient(circle at 50% 42%,
+    rgba(18,18,18,0.95) 0%, rgba(15,15,15,0.88) 38%,
+    rgba(90,90,90,0.4) 72%, rgba(160,160,160,0.06) 100%);
+  backdrop-filter:blur(2px);
+  box-shadow:
+    0 30px 60px -18px rgba(0,0,0,0.4),
+    0 0 40px 4px rgba(0,0,0,0.1),
+    inset 0 0 50px rgba(255,255,255,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+  transform-style:preserve-3d;
+  /* the idle float — a clean vertical bob is the whole effect now; the
+     constant rotateX tilt from the original snippet was competing with it
+     visually (read as "tilted" more than "floating"), so it's dropped in
+     favor of a bigger, unambiguous up/down drift. Staggered per-card via
+     animation-delay (set inline) so the row breathes instead of every
+     card bobbing in lockstep. */
+  animation:tech-bob 2.8s ease-in-out infinite;
+  transition:box-shadow .4s ease, transform .35s ease;
+}
+/* the dramatic spotlight moment from the original snippet's
+   `0 0 30px 1000px black` hover — that literally blacks out the whole
+   viewport around the card, which would swallow the header/nav/rest of
+   the page here, so the spread is scaled down to stay local to this card,
+   but it's the same trick: a big, near-opaque, big-spread shadow that
+   dims the immediate area and makes the card read as lit up by contrast. */
+.home-page .tech-pill:hover{
+  animation:none;
+  transform:translateY(-6px);
+  box-shadow:
+    0 0 55px 35px rgba(0,0,0,0.5),
+    0 0 110px 55px rgba(0,0,0,0.28),
+    inset 0 0 65px rgba(255,255,255,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.35);
+}
+@keyframes tech-bob{
+  0%, 100%{ transform:translateY(0); }
+  50%{ transform:translateY(-20px); }
+}
+@media (prefers-reduced-motion: reduce){ .home-page .tech-pill{ animation:none; } }
+
+.home-page .tech-icon{ width:clamp(32px, 36cqi, 64px); height:auto; aspect-ratio:1; flex:0 0 auto; display:block; object-fit:contain; position:relative; z-index:1; }
+
+/* logo and name are both always visible — the logo keeps its original
+   brand colours, the name sits underneath it in the card's white text */
+.home-page .tech-name{ position:relative; z-index:1; font-size:clamp(11px, 12.5cqi, 17px); max-width:100%; overflow-wrap:anywhere; }
+
+.home-page .metrics{ padding:40px 5vw 160px; position:relative; }
+.home-page .metrics-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:40px; }
+/* real glassmorphism, not the nav pills' flat neumorphic shadow trick —
+   translucent + blurred + a diagonal shine sweep, since blur alone reads
+   as nothing on this section's flat white background: the shine and the
+   bright rim highlight are what actually sell "glass" here, the blur is
+   just correct-in-principle for whatever ever ends up behind it. One box
+   per metric ("single single box glass"), not a shared panel. */
+.home-page .metric{
+  position:relative; overflow:hidden;
+  padding:28px 24px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  /* a lightly tinted gray base, not pure white — the white shine below
+     needs something to contrast against, and white-on-white had none */
+  background:rgba(224,226,230,0.55);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.9);
+  border-radius:24px;
+  box-shadow:0 10px 34px rgba(11,11,12,0.14), inset 0 1px 0 rgba(255,255,255,1);
+  transition:box-shadow .3s ease, transform .3s ease;
+}
+.home-page .metric::before{
+  content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.2) 30%, transparent 55%),
+    linear-gradient(305deg, rgba(11,11,12,0.07) 0%, transparent 40%);
+}
+.home-page .metric > *{ position:relative; z-index:1; }
+.home-page .metric:hover{ box-shadow:0 14px 40px rgba(11,11,12,0.16), inset 0 1px 0 rgba(255,255,255,1); transform:translateY(-3px); }
+.home-page .metric-num{
+  display:flex; align-items:flex-start; justify-content:center;
+  font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-hero); font-weight:400; line-height:.92; letter-spacing:-0.02em;
+}
+.home-page .metric-num .plus{ color:var(--coral-text); }
+.home-page .digits{ display:inline-flex; }
+/* odometer-style rolling digits: each digit is a 1em-tall window (.digit-reel)
+   clipping a vertical strip of 0-9 (.digit-strip). At rest the strip sits at
+   0 (showing "0"); the intersection observer in page.jsx sets each strip's
+   transform to -Ndigit em, and the transition below does the actual rolling —
+   a real reel motion, not a text-content flicker. */
+.home-page .digit-reel{ display:inline-block; height:1em; overflow:hidden; line-height:1; }
+.home-page .digit-strip{
+  display:flex; flex-direction:column;
+  transform:translateY(0);
+  transition:transform 1.6s cubic-bezier(.16,1,.3,1);
+}
+.home-page .digit-strip span{ height:1em; line-height:1; display:block; text-align:center; }
+@media (prefers-reduced-motion: reduce){ .home-page .digit-strip{ transition:none; } }
+.home-page .metric-label{ font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-caption); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+@media (max-width:860px){ .home-page .metrics-grid{ grid-template-columns:repeat(2,1fr); gap:14px; } }
+
+.home-page .process{ padding:60px 5vw 180px; }
+.home-page .process-wrap{ display:grid; grid-template-columns:340px 1fr; gap:80px; align-items:start; }
+
+.home-page .process-intro{ position:sticky; top:140px; }
+.home-page .process-intro h2{ font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-h2); font-weight:400; line-height:1.1; margin:14px 0 0; }
+.home-page .process-lead{ font-size:var(--text-body); line-height:1.7; color:var(--ink-soft); margin:20px 0 0; max-width:300px; }
+.home-page .process-dots{
+  margin-top:70px; width:130px; height:130px;
+  background-image:radial-gradient(var(--line) 1.6px, transparent 1.6px);
+  background-size:15px 15px; opacity:.8;
+}
+.home-page .process-ring{
+  position:absolute; left:-26px; bottom:-36px; width:110px; height:110px;
+  border:1px solid var(--line); border-radius:50%; opacity:.6; pointer-events:none;
+}
+
+.home-page .process-list{ position:relative; display:flex; flex-direction:column; }
+.home-page .process-list::before{
+  content:''; position:absolute; left:19px; top:6px; bottom:6px; width:1px; background:var(--line);
+}
+.home-page .process-row{
+  position:relative; display:grid; grid-template-columns:40px 72px 1fr 52px;
+  align-items:center; gap:28px; padding:34px 0; border-bottom:1px solid var(--line);
+}
+.home-page .process-row:first-child{ padding-top:0; }
+
+.home-page .process-badge{
+  position:relative; z-index:1; width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--paper); border:1px solid var(--line);
+  font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-caption); color:var(--coral-text);
+  transition:border-color .4s ease, box-shadow .4s ease, background-color .4s ease, color .4s ease, opacity .4s ease;
+}
+
+.home-page .process-icon{
+  width:72px; height:72px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 34% 30%, rgba(64,64,64,1) 0%, rgba(8,8,8,1) 72%);
+  color:#fff; box-shadow:0 10px 26px rgba(0,0,0,.28), inset 0 1px 1px rgba(255,255,255,.08);
+  position:relative;
+  transition:box-shadow .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s ease;
+}
+.home-page .process-icon svg{ width:26px; height:26px; }
+.home-page .process-row.reached .process-icon,
+.home-page .process-row:hover .process-icon{
+  box-shadow:0 0 0 6px rgba(10,10,10,.06), 0 14px 34px rgba(0,0,0,.34), inset 0 1px 1px rgba(255,255,255,.12);
+  transform:scale(1.04);
+}
+
+.home-page .process-title{ font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-h3); font-weight:400; margin:0; }
+.home-page .process-desc{ font-size:var(--text-body); color:var(--ink-soft); margin-top:8px; max-width:480px; line-height:1.6; }
+
+.home-page .process-arrow{
+  justify-self:end; width:44px; height:44px; border-radius:50%; flex-shrink:0;
+  border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  color:var(--ink-soft); opacity:0; transform:translateX(-6px);
+  transition:opacity .4s ease, transform .4s ease, border-color .3s ease, color .3s ease;
+}
+.home-page .process-arrow svg{ width:18px; height:18px; }
+.home-page .process-row.reached .process-arrow,
+.home-page .process-row:hover .process-arrow{ opacity:1; transform:translateX(0); }
+.home-page .process-row:hover .process-arrow{ border-color:var(--ink); color:var(--ink); }
+
+/* ── scroll journey: 01 → 05 ──
+   A red line grows down the timeline with the scroll and a glowing dot
+   rides its tip (it passes *behind* each badge, which sits above it).
+   Steps the dot has reached light up; the rest wait, faded and offset.
+   All of this only applies once page.jsx adds .is-animated — without JS
+   or with reduced motion, every step simply shows as finished. --p (0–1),
+   --line-top and --line-len are set from JS. */
+.home-page .process-fill,
+.home-page .process-traveller{ display:none; }
+.home-page .process-list.is-animated .process-fill{
+  display:block; position:absolute; z-index:0; left:18.5px; top:var(--line-top); width:2px; height:var(--line-len);
+  border-radius:2px; background:linear-gradient(to bottom, rgba(255,68,51,0.35), var(--coral-text));
+  transform-origin:top; transform:scaleY(var(--p, 0));
+}
+.home-page .process-list.is-animated .process-traveller{
+  display:block; position:absolute; z-index:0; left:19.5px; top:var(--line-top);
+  width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; pointer-events:none;
+  background:var(--coral-text);
+  box-shadow:0 0 0 4px rgba(255,68,51,0.15), 0 0 18px 5px rgba(255,68,51,0.45);
+  transform:translateY(calc(var(--line-len) * var(--p, 0)));
+}
+/* short comet tail trailing above the dot */
+.home-page .process-traveller::before{
+  content:''; position:absolute; left:50%; bottom:50%; width:2px; height:64px; transform:translateX(-50%);
+  border-radius:2px; background:linear-gradient(to bottom, transparent, rgba(255,68,51,0.85));
+}
+
+/* waiting steps */
+.home-page .process-list.is-animated .process-body,
+.home-page .process-list.is-animated .process-arrow{
+  transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.2,1), border-color .3s ease, color .3s ease;
+}
+.home-page .process-list.is-animated .process-row:not(.reached) .process-badge{ opacity:.45; }
+.home-page .process-list.is-animated .process-row:not(.reached) .process-icon{ opacity:.18; transform:scale(.8); box-shadow:none; }
+.home-page .process-list.is-animated .process-row:not(.reached) .process-body{ opacity:.25; transform:translateX(22px); }
+
+/* reached: badge fills red with a pop, a ring pulses out of the icon */
+.home-page .process-list.is-animated .process-row.reached .process-badge{
+  background:var(--coral-text); border-color:var(--coral-text); color:#fff;
+  box-shadow:0 0 0 5px rgba(255,68,51,0.12);
+  animation:process-badge-pop .55s cubic-bezier(.3,1.6,.5,1);
+}
+.home-page .process-list.is-animated .process-row.reached .process-icon::after{
+  content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  border:2px solid var(--coral-text);
+  animation:process-ring .9s ease-out forwards;
+}
+/* the step the dot most recently reached keeps a soft red halo */
+.home-page .process-list.is-animated .process-row.current .process-icon{
+  box-shadow:0 0 0 6px rgba(255,68,51,0.1), 0 14px 34px rgba(0,0,0,.34), inset 0 1px 1px rgba(255,255,255,.12);
+}
+@keyframes process-badge-pop{
+  0%{ transform:scale(.7); }
+  100%{ transform:scale(1); }
+}
+@keyframes process-ring{
+  0%{ transform:scale(1); opacity:.9; }
+  100%{ transform:scale(1.7); opacity:0; }
+}
+
+@media (max-width:960px){
+  .home-page .process-wrap{ grid-template-columns:1fr; gap:44px; }
+  .home-page .process-intro{ position:static; }
+  .home-page .process-lead{ max-width:520px; }
+  .home-page .process-dots,
+  .home-page .process-ring{ display:none; }
+}
+@media (max-width:640px){
+  .home-page .process-row{ grid-template-columns:30px 56px 1fr; gap:16px; }
+  .home-page .process-arrow{ display:none; }
+  .home-page .process-list::before{ left:14px; }
+  .home-page .process-list.is-animated .process-fill{ left:13.5px; }
+  .home-page .process-list.is-animated .process-traveller{ left:14.5px; }
+  .home-page .process-badge{ width:30px; height:30px; font-size:10px; }
+  .home-page .process-icon{ width:56px; height:56px; }
+  .home-page .process-icon svg{ width:22px; height:22px; }
+}

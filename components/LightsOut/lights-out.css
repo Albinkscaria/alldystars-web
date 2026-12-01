@@ -1,0 +1,345 @@
+/* ==========================================================================
+   Lights out — the lamp, the cord, the room going dark. Scoped to .lo-.
+   Larger screens: the lamp hangs from the bottom edge of the fixed header.
+   Phones (≤767px): the lamp is hidden; .lo-switch in the header stands in.
+   ========================================================================== */
+.lo {
+  --lo-wire: #2a2b2f;
+  --lo-string: #2a2b2f;
+  --lo-hint: #8b8e94;
+  --lo-focus: #ff4433; /* site --coral-text */
+}
+:root[data-theme="dark"] .lo {
+  --lo-wire: #3a3c41;
+  --lo-string: #c9ccd1;
+  --lo-hint: #6b6e74;
+}
+
+/* the room: a full-screen veil used only during the flicker */
+.lo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+/* dark mode: warm beam + dust, lightens whatever is beneath (screen blend) */
+.lo-beam {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2147482990;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* the lamp hangs from the header (its ceiling) and stays above the veil.
+   It's sized to the site's side margin (5vw) and centred in it, so it hangs
+   beside the content rather than over it: full size on very wide screens,
+   smaller on laptops. --lo-s is its scale. */
+.lo-rig {
+  --lo-s: 1;
+  position: fixed;
+  top: var(--header-h, 69px);
+  right: var(--lo-right, calc(2.5vw - 60px * var(--lo-s)));
+  width: 120px;
+  height: calc(var(--lo-drop) + 260px);
+  z-index: 2147483001;
+  pointer-events: none;
+  transform: scale(var(--lo-s));
+  transform-origin: 100% 0;
+}
+@media (max-width: 2399px) {
+  .lo-rig { --lo-s: 0.85; }
+}
+@media (max-width: 1919px) {
+  .lo-rig { --lo-s: 0.7; }
+}
+@media (max-width: 1499px) {
+  .lo-rig { --lo-s: 0.6; }
+}
+@media (max-width: 1099px) {
+  .lo-rig { --lo-s: 0.5; }
+}
+.lo-rig::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: 0;
+  width: 1.5px;
+  height: calc(var(--lo-drop) + 2px);
+  background: var(--lo-wire);
+}
+/* a small ceiling rose where the wire meets the header */
+.lo-rig::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 9px);
+  top: -1px;
+  width: 18px;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: var(--lo-wire);
+}
+.lo-lamp {
+  position: absolute;
+  left: 50%;
+  top: var(--lo-drop);
+  width: 120px;
+  height: auto;
+  margin-left: -60px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+}
+
+/* the pull cord hangs from the rim of the shade */
+.lo-cord {
+  position: absolute;
+  left: calc(50% + 32px);
+  top: calc(var(--lo-drop) + 50px);
+  transform-origin: 50% 0;
+  animation: lo-idle 5.5s ease-in-out infinite;
+}
+.lo-cord-in {
+  position: relative;
+  transform: rotate(var(--lo-sway, 0deg));
+  transform-origin: 50% 0;
+}
+.lo-string {
+  position: absolute;
+  left: -0.75px;
+  top: 0;
+  width: 1.5px;
+  height: calc(var(--lo-len, 112px) - 18px);
+  background: var(--lo-string);
+  border-radius: 1px;
+}
+.lo-bead {
+  position: absolute;
+  left: -28px;
+  top: calc(var(--lo-len, 112px) - 30px);
+  width: 56px; /* ≥44px touch target */
+  height: 60px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a small lamp keeps a generous grab area around the bead */
+.lo-bead::before {
+  content: "";
+  position: absolute;
+  inset: calc(-14px / var(--lo-s, 1) + 14px);
+}
+.lo-bead:active {
+  cursor: grabbing;
+}
+.lo-bead svg {
+  width: 24px;
+  height: 40px;
+  overflow: visible;
+  filter: drop-shadow(2px 5px 3.5px rgba(0, 0, 0, 0.28));
+  transition: transform 0.25s ease;
+}
+.lo-bead:hover svg {
+  transform: scale(1.08);
+}
+.lo-bead:focus-visible {
+  outline: 2px solid var(--lo-focus);
+  outline-offset: 2px;
+}
+
+.lo-hint {
+  position: absolute;
+  left: calc(50% + 48px);
+  top: calc(var(--lo-drop) + 74px);
+  margin: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 9.5px/1.6 var(--font-mono, "JetBrains Mono"), ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lo-hint);
+  white-space: nowrap;
+  user-select: none;
+}
+
+@keyframes lo-idle {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+/* the vertical label only while the lamp is big enough to read it */
+@media (max-width: 1919px) {
+  .lo-hint {
+    display: none;
+  }
+}
+/* phones: no lamp — the header switch takes over */
+@media (max-width: 767px) {
+  .lo-rig {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   The phone switch: a wall plate with a rocker, sitting in the header
+   ========================================================================== */
+.lo-switch {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px; /* touch target */
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lo-switch:focus-visible {
+  outline: 2px solid #ff4433;
+  outline-offset: 0;
+}
+.lo-switch__plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 26px;
+  height: 36px;
+  padding: 3px 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff, #e8e8ea);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14), inset 0 1px 0 #ffffff;
+}
+.lo-switch__screw {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #b9bbbf;
+  box-shadow: inset 0 0.5px 0 rgba(0, 0, 0, 0.25);
+}
+.lo-switch__rocker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.lo-switch__half {
+  flex: 1;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+/* lights on: the top of the rocker is pressed in */
+.lo-switch[data-on="true"] .lo-switch__half--top {
+  background: #d9dadd;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+.lo-switch[data-on="true"] .lo-switch__half--bottom {
+  background: #ffffff;
+}
+/* lights out: the bottom is pressed in */
+.lo-switch[data-on="false"] .lo-switch__half--top {
+  background: #ffffff;
+}
+.lo-switch[data-on="false"] .lo-switch__half--bottom {
+  background: #d9dadd;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+}
+/* the little indicator: dark grey when lit, a warm glow in the dark */
+.lo-switch__led {
+  position: absolute;
+  left: calc(50% + 8px);
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: #c4c6ca;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.lo-switch:active .lo-switch__plate {
+  transform: scale(0.96);
+}
+
+:root[data-theme="dark"] .lo-switch__plate {
+  background: linear-gradient(180deg, #2b2c30, #1a1b1e);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="dark"] .lo-switch__screw {
+  background: #4a4c51;
+}
+:root[data-theme="dark"] .lo-switch__rocker {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="dark"] .lo-switch[data-on="true"] .lo-switch__half--top,
+:root[data-theme="dark"] .lo-switch[data-on="false"] .lo-switch__half--bottom {
+  background: #151619;
+}
+:root[data-theme="dark"] .lo-switch[data-on="true"] .lo-switch__half--bottom,
+:root[data-theme="dark"] .lo-switch[data-on="false"] .lo-switch__half--top {
+  background: #3a3c41;
+}
+:root[data-theme="dark"] .lo-switch__led {
+  background: #ffc27a;
+  box-shadow: 0 0 4px 1px rgba(255, 170, 90, 0.75);
+}
+
+/* in the header: phones only */
+@media (max-width: 767px) {
+  .site-header .lo-switch {
+    display: inline-flex;
+    margin-left: auto; /* sits just before the nav pills */
+  }
+}
+/* narrow phones: the header stacks (logo row, pills row); the switch takes
+   the right end of the logo row */
+@media (max-width: 600px) {
+  .site-header .lo-switch {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-cord {
+    animation: none;
+  }
+  .lo-switch__half,
+  .lo-switch__led {
+    transition: none;
+  }
+}
+@media print {
+  .lo,
+  .lo-switch {
+    display: none !important;
+  }
+}

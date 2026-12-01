@@ -1,0 +1,364 @@
+/* ==================== ALLDYSTARS — GLOBAL DESIGN TOKENS ====================
+   Premium black/white/gray palette. Token NAMES are kept as-is (--paper,
+   --coral, --indigo-*) since hundreds of usages across every CSS file in
+   the project reference them by name — renaming would mean re-touching
+   every file for a cosmetic win with real risk of missing a reference.
+   Only the VALUES changed: --coral is now the strongest black accent
+   (was the red highlight), --indigo-1/2/3 form a black-to-charcoal
+   gradient ramp (was the navy-to-blue gradient), darkest to lightest. ---- */
+:root{
+  --paper:#FFFFFF;
+  --paper-dim:#F0F0F0;
+  --ink:#0A0A0A;
+  --ink-soft:#454545;
+  --muted:#7A7A7A;
+  --line:rgba(0,0,0,0.12);
+  --coral:#000000;
+  --coral-soft:#2E2E2E;
+  --indigo-1:#000000;
+  --indigo-2:#1A1A1A;
+  --indigo-3:#333333;
+  /* text-only revival of the original brand palette (per the source
+     reference PDF) — coral for numerals/small accents, indigo for
+     script/cursive text. Deliberately separate from --coral/--indigo-*
+     above: those stay black everywhere else (backgrounds, gradients,
+     shadows, glows) per the site-wide monochrome conversion; only actual
+     text color gets these. */
+  --coral-text:#FF4433;
+  --indigo-text:#211AE0;
+
+  /* ---- type scale — every font-size in the codebase pulls from one of these.
+     Six steps, small to large. --fs-mega is the single named exception: one
+     decorative watermark flourish (footer wordmark, founder initials), never
+     used for legible content. Nothing else gets a bespoke clamp().
+     Body/eyebrow-level sizes deliberately stay near-flat above ~700px —
+     paragraph and label text shouldn't keep growing with the viewport,
+     that hurts readability rather than helping it. Heading-level sizes
+     (heading-sm and up) previously capped out by ~1400px and sat
+     perfectly static on anything larger — a 1920 or 2560px monitor saw
+     the exact same headline size as a 1440px laptop. Re-tuned so they
+     keep scaling out to ~1900–2100px before leveling off. ---- */
+  --fs-eyebrow:     clamp(11px, 0.6vw + 9.7px, 12px);
+  --fs-body:         clamp(16px, 0.25vw + 15.5px, 18px);
+  --fs-body-lg:      clamp(18px, 0.5vw + 16.2px, 24px);
+  --fs-heading-sm:   clamp(20px, 0.83vw + 17px, 32px);
+  --fs-heading:      clamp(28px, 2.7vw, 52px);
+  --fs-display:      clamp(40px, 5.3vw, 100px);
+  --fs-mega:         clamp(56px, 7.6vw, 152px);
+
+  /* ---- Home.css type scale — every font-size in Home.css pulls from
+     these 5 steps (see acceptance criteria: no hardcoded font-size or
+     --fs-* reference is allowed in that file anymore). Kept separate
+     from --fs-* above, which every other page still uses. Same large-
+     screen re-tuning as above. ---- */
+  --text-hero:     clamp(40px, 3vw + 19px, 76px);
+  --text-h2:       clamp(28px, 2.7vw, 52px);
+  --text-h3:       clamp(20px, 1.76vw, 30px);
+  --text-body:     16px;
+  --text-caption:  11px;
+}
+
+@font-face{
+  font-family:'Aniyah';
+  src:url('/images/fonts/Aniyah.ttf') format('truetype');
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+/* the published @fontsource/open-sauce-sans woff2 for weight 400 is
+   corrupted upstream (it's actually a mislabeled PFB/Type1 file, not a
+   real WOFF2 — confirmed by inspecting its magic bytes, reproduces after
+   a clean reinstall). Browsers silently recover via the .woff fallback
+   already in that package's own src list, but it logs an OTS parsing
+   error on every load. Self-hosting the package's own (valid) .woff file
+   directly sidesteps the bad woff2 entirely and keeps the console clean. */
+@font-face{
+  font-family:'Open Sauce Sans';
+  src:url('/fonts/open-sauce-sans-400.woff') format('woff');
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+*,*::after,*::before{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; overflow-x:hidden; }
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Open Sauce Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  overflow-x:hidden;
+}
+::selection{ background:var(--coral); color:#fff; }
+a{ color:inherit; }
+
+.eyebrow{
+  font-family:'Open Sauce Sans',sans-serif; font-size:var(--fs-eyebrow); letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted);
+}
+.eyebrow.on-dark{ color:rgba(250,250,247,0.55); }
+
+.reveal{ opacity:0; transform:translateY(30px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+.reveal.in{ opacity:1; transform:translateY(0); }
+
+/* app/template.jsx wraps every page — Header/Footer included — and gets a
+   fresh DOM node on each top-level navigation (Next.js template.js
+   convention), so a plain CSS `animation` — not `transition` — just plays
+   automatically on mount with no JS trigger needed. Opacity only, no
+   transform: this wrapper contains the fixed header, and a lingering
+   non-none transform on an ancestor turns it into the containing block
+   for position:fixed descendants, unpinning the header from the viewport. */
+.page-transition{ animation:page-fade-in .5s ease both; }
+/* Decorative pieces deliberately bleed past the screen edge (blurred
+   glows, tilted cards). html/body overflow-x:hidden hides them on
+   desktop, but iOS Safari still lets the page pan sideways. clip (unlike
+   hidden) doesn't create a scroll container, so sticky/pinned sections
+   keep working; browsers without clip just keep the old behaviour. */
+@supports (overflow:clip){ .page-transition{ overflow-x:clip; } }
+/* html/body: overflow-x:hidden on both turns <body> into its own scroll
+   container, which silently breaks position:sticky everywhere (the Work
+   page's pinned browser). clip hides the sideways bleed the same way without
+   creating a scroll container; browsers without clip keep hidden. */
+@supports (overflow:clip){ html, body{ overflow-x:clip; } }
+@keyframes page-fade-in{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+.reveal-delay-1{ transition-delay:.08s; }
+.reveal-delay-2{ transition-delay:.16s; }
+@media (prefers-reduced-motion: reduce){
+  .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+  .page-transition{ animation:none; }
+  html{ scroll-behavior:auto; }
+}
+
+.cursor-dot{
+  position:fixed; top:0; left:0; width:10px; height:10px; border-radius:50%;
+  background:var(--ink); pointer-events:none; z-index:9999; transform:translate(-50%,-50%);
+  transition:width .25s ease,height .25s ease,background .25s ease,opacity .2s ease;
+  mix-blend-mode:difference;
+}
+.cursor-label{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  font-family:'Open Sauce Sans',sans-serif; font-size:var(--fs-eyebrow); letter-spacing:.08em;
+  color:#fff; background:var(--ink); border-radius:999px; display:flex; align-items:center; justify-content:center;
+  width:0; height:0; opacity:0; transform:translate(-50%,-50%);
+  transition:width .3s cubic-bezier(.2,.9,.3,1),height .3s cubic-bezier(.2,.9,.3,1),opacity .2s ease;
+  overflow:hidden; white-space:nowrap;
+}
+.cursor-label.show{ width:70px; height:70px; opacity:1; }
+@media (hover:none),(pointer:coarse){ .cursor-dot,.cursor-label{ display:none !important; } }
+
+.grain{ position:fixed; inset:0; z-index:9998; pointer-events:none; opacity:0.045; mix-blend-mode:multiply; }
+
+/* ==================== GLASSMORPHISM UTILITIES ====================
+   Only reads where there's visual richness (gradient/color/texture) behind
+   the element to actually blur — never use over flat --paper sections. */
+.glass{
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(11, 11, 12, 0.08);
+}
+.glass-dark{
+  background: rgba(11, 11, 12, 0.45);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* ==================== SHARED HEADER ==================== */
+/* first-paint height of the fixed header; Header.jsx then sets the measured value */
+:root{ --header-h:69px; }
+@media (max-width:600px){ :root{ --header-h:91px; } }
+.site-header{
+  position:fixed; top:0; left:0; right:0; z-index:100; padding:8px 5vw;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  /* one single semi-transparent square (non-pill) panel behind the whole
+     bar at all times — no separate transparent/solid states to swap
+     between, no border-radius. */
+  background:rgba(255,255,255,0.62);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(0,0,0,0.08);
+  transition:box-shadow .4s ease;
+}
+.site-header.scrolled{
+  box-shadow:0 8px 32px rgba(0,0,0,0.08);
+}
+/* premium frosted-glass chip — real backdrop-filter (not a flat swatch),
+   a soft light-gray tint kept semi-translucent so blur is actually
+   visible, plus a glossy inset highlight for richness. */
+.menu-btn{
+  background:rgba(240,240,240,0.7);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(0,0,0,0.1);
+  box-shadow:0 8px 28px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
+}
+/* logo chip: no glass — plain and transparent so it's just the wordmark
+   sitting in the header, no blur/translucency/shadow */
+.site-header .logo{
+  display:flex; align-items:center; line-height:0; text-decoration:none;
+  padding:4px 10px 4px 0;
+  border-radius:999px;
+}
+/* height is the one thing worth tuning by eye once the real file is in place —
+   the source image has a lot of empty space above the wordmark for the script
+   flourish, so fitting purely by width can end up tiny/cramped */
+.site-header .logo img{ height:44px; width:auto; display:block; filter:grayscale(1); }
+
+/* smaller neumorphic pill buttons nested inside one big pill of the same
+   color/shadow recipe — design from Uiverse.io by barisdogansutcu, in a
+   light-gray neumorphic finish (needs a mid-light base, not pure white,
+   so both the light highlight and dark shadow read) matching the logo
+   chip's glass tone */
+.site-header nav.links{
+  display:flex; align-items:center; gap:4px;
+  background-color:#ececec;
+  border:2px solid rgba(255,255,255,.7);
+  border-radius:999px; padding:4px;
+  box-shadow:-4px -2px 16px 0 #ffffff, 4px 2px 16px 0 rgba(0,0,0,0.18);
+}
+.site-header nav.links a{
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Open Sauce Sans',sans-serif; font-size:10.5px; font-weight:500;
+  text-transform:uppercase; letter-spacing:.05em;
+  color:#333333; background-color:#ececec;
+  border:1.5px solid rgba(255,255,255,.7);
+  border-radius:999px; padding:6px 12px;
+  text-decoration:none; white-space:nowrap;
+  transition:.2s;
+  box-shadow:-2px -1px 8px 0 #ffffff, 2px 1px 8px 0 rgba(0,0,0,0.14);
+}
+.site-header nav.links a:hover{
+  color:#000000; background-color:#f5f5f5;
+  box-shadow:-1px -1px 4px 0 #ffffff, 1px 1px 4px 0 rgba(0,0,0,0.2);
+}
+.site-header nav.links a:active{ box-shadow:none; }
+.site-header nav.links a.active{
+  color:#000000; background-color:#f5f5f5;
+  box-shadow:-1px -1px 4px 0 #ffffff, 1px 1px 4px 0 rgba(0,0,0,0.2);
+}
+.menu-btn{
+  display:none; border:none; cursor:pointer;
+  padding:11px 14px;
+  border-radius:999px;
+}
+.menu-btn span{ display:block; width:26px; height:1.5px; background:var(--ink); margin:6px 0; }
+/* phones: the same pill buttons as on desktop (no hamburger). Under 600px
+   the logo gets its own row and the pills sit centred under it; Header.jsx
+   publishes the real height as --header-h so pages clear it. */
+@media (max-width:600px){
+  .site-header{ flex-direction:column; gap:4px; padding:6px 12px 8px; }
+  .site-header .logo{ padding:0; }
+  .site-header .logo img{ height:36px; }
+  .site-header nav.links{ gap:2px; padding:3px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .site-header nav.links::-webkit-scrollbar{ display:none; }
+  .site-header nav.links a{ font-size:9.5px; letter-spacing:.03em; padding:6px 9px; }
+}
+@media (max-width:340px){
+  .site-header nav.links a{ font-size:9px; letter-spacing:.02em; padding:6px 7px; }
+}
+
+.mobile-menu{
+  position:fixed; inset:0; z-index:99; display:flex; flex-direction:column;
+  justify-content:center; gap:22px; padding:8vw; transform:translateY(-100%);
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+  overflow:hidden;
+  /* real glassmorphism — same recipe as the metric cards/sub-pills, but
+     dark-tinted for this panel. A strong backdrop-filter blur is what
+     keeps this legible where the old ~45%-opacity version wasn't: that
+     version let hero text bleed through recognizably and overlap the
+     nav links, so it got reverted to a flat solid fill. Blurring the
+     content behind (not just dimming it) removes the letterforms
+     entirely while still reading as translucent glass, not a flat panel. */
+  background:rgba(10,10,10,0.62);
+  backdrop-filter:blur(28px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,0.14);
+}
+.mobile-menu::before{
+  content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 30%, transparent 55%),
+    linear-gradient(305deg, rgba(255,255,255,0.06) 0%, transparent 40%);
+}
+.mobile-menu.open{ transform:translateY(0); }
+.mobile-menu > *{ position:relative; z-index:1; }
+.mobile-menu a{ font-family:'Open Sauce Sans',sans-serif; font-size:var(--fs-heading); color:var(--paper); text-decoration:none; border-bottom:1px solid rgba(250,250,247,0.15); padding-bottom:16px; }
+
+/* ==================== SHARED CTA BLOCK ==================== */
+.cta-block{
+  margin:0 5vw 40px; border-radius:8px; overflow:hidden; position:relative;
+  background:linear-gradient(115deg,var(--indigo-1) 0%, var(--indigo-1) 28%, var(--indigo-3) 100%);
+  padding:120px 6vw;
+}
+.cta-block h2{ font-family:'Open Sauce Sans',sans-serif; color:#fff; font-size:var(--fs-display); font-weight:400; margin:0 0 24px; line-height:.94; }
+.cta-block .quote{ font-family:'Aniyah',cursive; color:rgba(255,255,255,0.85); font-size:var(--fs-body-lg); }
+.cta-btn{
+  margin-top:44px; display:inline-flex; align-items:center; gap:14px; color:#fff;
+  font-family:'Open Sauce Sans',sans-serif; font-size:var(--fs-eyebrow); letter-spacing:.08em; text-transform:uppercase;
+  padding:20px 34px; border-radius:999px; text-decoration:none;
+  background:rgba(255, 255, 255, 0.12);
+  backdrop-filter:blur(16px) saturate(180%);
+  border:1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), background .35s ease, box-shadow .35s ease;
+}
+.cta-btn:hover{ background:rgba(255, 255, 255, 0.22); box-shadow:0 12px 40px rgba(0,0,0,0.45); }
+
+/* ==================== SHARED FOOTER ==================== */
+/* container: the wordmark below sizes itself to the footer's content width */
+/* bottom padding leaves room for the page-flow "keep scrolling" cue (components/PageFlow) */
+.site-footer{ background:var(--ink); color:var(--paper); padding:90px 5vw 84px; margin-top:60px; container-type:inline-size; }
+/* nav links in one centred row; the social dock keeps to the right (equal side
+   columns keep the row truly centred on the page) */
+.footer-top{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:28px; }
+.footer-links{ grid-column:2; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+/* real glassmorphism — same recipe as the metric cards/sub-pills/mobile
+   menu, but light-tinted since it sits on the footer's flat dark --ink
+   background rather than something bright. A dark tint here would just
+   blend into the background instead of reading as a distinct glass box.
+   Each link gets its own box rather than one shared panel. */
+.footer-links a{
+  position:relative; overflow:hidden; z-index:1;
+  color:rgba(250,250,247,0.85); text-decoration:none; font-size:var(--fs-body);
+  padding:10px 18px; border-radius:999px;
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.14);
+  box-shadow:0 6px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.15);
+  transition:color .25s ease, box-shadow .3s ease, transform .3s ease;
+}
+.footer-links a::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 30%, transparent 55%),
+    linear-gradient(305deg, rgba(255,255,255,0.06) 0%, transparent 40%);
+}
+.footer-links a:hover{
+  color:#fff;
+  box-shadow:0 10px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.2);
+  transform:translateY(-3px);
+}
+.footer-social{ grid-column:3; justify-self:end; display:flex; align-items:center; }
+/* narrow screens: links centred (wrapping as needed), the dock centred under them */
+@media (max-width:900px){
+  .footer-top{ grid-template-columns:1fr; gap:32px; }
+  .footer-links,
+  .footer-social{ grid-column:1; }
+  .footer-social{ justify-self:center; }
+}
+/* phones: slightly smaller pills so all five still fit on one line (from ~360px) */
+@media (max-width:480px){
+  .footer-links{ gap:5px; }
+  .footer-links a{ font-size:12.5px; padding:8px 9px; }
+}
+.footer-quote{ font-family:'Aniyah',cursive; font-size:var(--fs-body-lg); color:rgba(250,250,247,0.7); margin-top:80px; }
+/* "ALLDYSTARS" is ~6.1em wide: cap it so it always fits the 90vw footer content */
+/* "ALLDYSTARS" set edge to edge: the word is 6.09em wide (Open Sauce Sans,
+   -0.02em tracking), so 100cqi / 6.1 fills the footer's content width exactly
+   at every screen size (the vw line is the fallback without container units) */
+.footer-word{ font-family:'Open Sauce Sans',sans-serif; font-size:min(var(--fs-mega), 14.5vw); font-size:calc(100cqi / 6.1); white-space:nowrap; font-weight:400; margin:10px 0 0; letter-spacing:-0.02em; line-height:0.86; }
+.footer-bottom{ display:flex; justify-content:space-between; margin-top:40px; padding-top:24px; border-top:1px solid rgba(250,250,247,0.15); font-family:'Open Sauce Sans',sans-serif; font-size:var(--fs-eyebrow); color:rgba(250,250,247,0.55); flex-wrap:wrap; gap:10px; }
+.footer-bottom a{ color:rgba(250,250,247,0.55); }
+

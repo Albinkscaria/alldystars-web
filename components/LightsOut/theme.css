@@ -1,0 +1,442 @@
+/* ==========================================================================
+   alldystars — light / dark theme
+   Imported once in app/layout.jsx. <html data-theme="light|dark"> is set by
+   <ThemeScript/> before first paint and switched by <LightsOut/> (the lamp)
+   or <LightSwitch/> (the header switch on phones).
+
+   Page-level colours flip; physical objects (the contact letter, the
+   envelope, the manifesto card backs, the archive folders) stay paper — they
+   read as objects lying on a dark desk.
+
+   For a new section, use the tokens and it switches by itself:
+     .my-section { background: var(--bg); color: var(--fg); border-color: var(--line); }
+   or add a `:root[data-theme="dark"] .my-section { … }` override below.
+   In JS: useDocumentTheme() from components/LightsOut returns "light" | "dark".
+   ========================================================================== */
+
+/* ---- tokens. --muted and --line already exist site-wide (globals.css); the
+   others are new. Light values match the site exactly as it was. ---- */
+:root {
+  --bg: var(--paper);
+  --surface: #ffffff;
+  --fg: var(--ink);
+  --text: #2a2a2a;
+  --faint: #8a8a8a;
+  --red: #ff4433; /* site --coral-text */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  /* the site's own tokens, flipped: most sections follow automatically */
+  --paper: #0b0b0c;
+  --paper-dim: #141517;
+  --ink: #f2f2f3;
+  --ink-soft: #c3c5c9;
+  --muted: #9a9da3;
+  --line: rgba(255, 255, 255, 0.12);
+  /* the script blue is too dark to read on black: a lighter indigo */
+  --indigo-text: #9c97ff;
+
+  --bg: #0b0b0c;
+  --surface: #141517;
+  --fg: #f2f2f3;
+  --text: #d6d8dc;
+  --faint: #6b6e74;
+  --red: #ff4433;
+  color-scheme: dark;
+}
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* --------------------------------------------------------------------------
+   Site chrome
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] ::selection {
+  background: #ff4433;
+  color: #fff;
+}
+:root[data-theme="dark"] .grain {
+  mix-blend-mode: screen;
+  opacity: 0.03;
+}
+:root[data-theme="dark"] .cursor-label {
+  color: #0b0b0c;
+}
+
+/* header: dark glass bar, dark neumorphic pills */
+:root[data-theme="dark"] .site-header {
+  background: rgba(11, 11, 12, 0.66);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="dark"] .site-header.scrolled {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="dark"] .site-header .logo img {
+  filter: grayscale(1) invert(1);
+}
+:root[data-theme="dark"] .site-header nav.links {
+  background-color: #1a1b1e;
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: -4px -2px 16px 0 rgba(255, 255, 255, 0.035), 4px 2px 16px 0 rgba(0, 0, 0, 0.65);
+}
+:root[data-theme="dark"] .site-header nav.links a {
+  color: #b9bcc1;
+  background-color: #1a1b1e;
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: -2px -1px 8px 0 rgba(255, 255, 255, 0.03), 2px 1px 8px 0 rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] .site-header nav.links a:hover,
+:root[data-theme="dark"] .site-header nav.links a.active {
+  color: #ffffff;
+  background-color: #26272b;
+  box-shadow: -1px -1px 4px 0 rgba(255, 255, 255, 0.04), 1px 1px 4px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* footer stays a shade darker than the page so it still reads as the floor */
+:root[data-theme="dark"] .site-footer {
+  background: #050506;
+  color: #f2f2f3;
+  /* a shadow, not a border: a border would make every page 1px taller on the
+     switch, and the pinned sections would re-measure the page mid-flicker */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .dock-tooltip {
+  background: #f2f2f3;
+  color: #0b0b0c;
+}
+
+/* page flow: the next page's sheet is dark paper */
+:root[data-theme="dark"] .pf-sheet {
+  background: #141517;
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+:root[data-theme="dark"] .pf-sheet__grip {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   Hero — dot print (home + services)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .hdp {
+  --hdp-bg: #0b0b0c;
+  --hdp-ink: #f2f2f3;
+}
+:root[data-theme="dark"] .hdp-eyebrow {
+  color: #c9ccd1;
+  background: rgba(22, 23, 26, 0.6);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .hdp-eyebrow::before,
+:root[data-theme="dark"] .hdp-eyebrow::after {
+  background: #3a3c41;
+}
+:root[data-theme="dark"] .hdp-lede {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .hdp-link {
+  color: var(--fg);
+}
+:root[data-theme="dark"] .hdp-btn {
+  background: linear-gradient(180deg, #f4f4f5, #d9dadc);
+  color: #0b0b0c;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.8);
+}
+:root[data-theme="dark"] .hdp-hint {
+  color: #c9ccd1;
+  background: rgba(22, 23, 26, 0.6);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   Home — manifesto cards, tech row, metrics, process
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .mc {
+  --mc-bg: #0e0e10;
+  --mc-ink: #f2f2f3;
+  --mc-muted: #9a9da3;
+  --mc-faint: #6b6e74;
+  background: radial-gradient(60% 70% at 72% 55%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 70%), var(--mc-bg);
+}
+:root[data-theme="dark"] .mc__body {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .mc__body strong {
+  color: var(--fg);
+}
+/* the cards themselves are paper */
+:root[data-theme="dark"] .mc-back {
+  --mc-ink: #0b0b0c;
+  --mc-muted: #666666;
+  --mc-faint: #8a8a8a;
+  color: #0b0b0c;
+}
+:root[data-theme="dark"] .mc-label::before {
+  background: var(--fg);
+}
+
+:root[data-theme="dark"] .home-page .metric,
+:root[data-theme="dark"] .about-page .info-badge {
+  background: rgba(30, 31, 34, 0.6);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="dark"] .home-page .metric::before,
+:root[data-theme="dark"] .about-page .info-badge::before {
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 30%, transparent 55%),
+    linear-gradient(305deg, rgba(0, 0, 0, 0.25) 0%, transparent 40%);
+}
+:root[data-theme="dark"] .home-page .metric:hover,
+:root[data-theme="dark"] .about-page .info-badge:hover {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+:root[data-theme="dark"] .home-page .process-icon {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   About — founders, glow behind the badges
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .about-page .studio-glow {
+  background: radial-gradient(circle at 18% 35%, rgba(255, 255, 255, 0.07), transparent 60%),
+    radial-gradient(circle at 82% 65%, rgba(255, 255, 255, 0.05), transparent 55%);
+}
+:root[data-theme="dark"] .fn {
+  --fn-bg: #0b0b0c;
+  --fn-ink: #f2f2f3;
+  --fn-mute: #9a9da3;
+  --fn-line: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="dark"] .fn-intro,
+:root[data-theme="dark"] .fn-meta-text,
+:root[data-theme="dark"] .fn-bio {
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Services — the design canvas turns into a dark glass studio
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .sc {
+  --sc-ink: #f2f2f3;
+  --sc-text: #f2f2f3;
+  --sc-soft: #c3c5c9;
+  --sc-muted: #9a9da3;
+  --sc-base: #0d0e10;
+  --sc-glass: linear-gradient(140deg, rgba(44, 45, 50, 0.72), rgba(22, 23, 26, 0.5));
+  --sc-glass-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --sc-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 35%,
+      rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.12));
+}
+:root[data-theme="dark"] .sc-amb i {
+  opacity: 0.5;
+}
+:root[data-theme="dark"] .sc-amb i:nth-child(1) { background: radial-gradient(circle, #2a2b2f 0%, rgba(42, 43, 47, 0) 70%); }
+:root[data-theme="dark"] .sc-amb i:nth-child(2) { background: radial-gradient(circle, #1c1d20 0%, rgba(28, 29, 32, 0) 70%); }
+:root[data-theme="dark"] .sc-amb i:nth-child(3) { background: radial-gradient(circle, #34353a 0%, rgba(52, 53, 58, 0) 70%); }
+:root[data-theme="dark"] .sc-amb i:nth-child(4) { background: radial-gradient(circle, #232427 0%, rgba(35, 36, 39, 0) 70%); }
+:root[data-theme="dark"] .sc-amb i:nth-child(5) { background: radial-gradient(circle, #2e2f33 0%, rgba(46, 47, 51, 0) 70%); }
+:root[data-theme="dark"] .sc-canvas {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.3px);
+}
+/* glass chrome: sheen and inner surfaces */
+:root[data-theme="dark"] .sc-top::after,
+:root[data-theme="dark"] .sc-left::after,
+:root[data-theme="dark"] .sc-panel::after {
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 38%), var(--sc-grain);
+}
+:root[data-theme="dark"] .sc-tools {
+  background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="dark"] .sc-tool.is-on {
+  background: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+/* Pages / Layers */
+:root[data-theme="dark"] .sc-page {
+  color: #b9bcc1;
+}
+:root[data-theme="dark"] .sc-page-num {
+  color: #6b6e74;
+}
+:root[data-theme="dark"] .sc-page:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .sc-page[aria-current="true"] {
+  background: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  box-shadow: 0 4px 12px -5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="dark"] .sc-layers li {
+  color: #7d8086;
+}
+:root[data-theme="dark"] .sc-layers li i {
+  border-color: #4a4c51;
+}
+:root[data-theme="dark"] .sc-layers li.is-done i {
+  border-color: #f2f2f3;
+  background: linear-gradient(#f2f2f3, #bfc1c5);
+}
+/* details panel */
+:root[data-theme="dark"] .sc-desc {
+  color: #a9acb2;
+}
+:root[data-theme="dark"] .sc-chip {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .sc-chip.is-on {
+  background: linear-gradient(#3a3c41, #2a2b2f);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="dark"] .sc-client {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+}
+:root[data-theme="dark"] .sc-go {
+  background: linear-gradient(140deg, rgba(58, 60, 65, 0.95), rgba(30, 31, 34, 0.9));
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+/* the artboards are the work being made: they stay paper */
+:root[data-theme="dark"] .sc .sc-ab {
+  --sc-ink: #0a0a0a;
+  --sc-text: #0a0a0a;
+  --sc-soft: #454545;
+  --sc-muted: #7a7a7a;
+  --sc-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 35%,
+      rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.55));
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+:root[data-theme="dark"] .sc .sc-fill {
+  background: linear-gradient(140deg, #fafafa 0%, #ededee 55%, #e4e4e6 100%);
+}
+/* …but the name above each board sits on the dark canvas */
+:root[data-theme="dark"] .sc-ab-label {
+  color: rgba(255, 255, 255, 0.55);
+}
+:root[data-theme="dark"] .sc-ab-label b {
+  color: #f2f2f3;
+}
+:root[data-theme="dark"] .sc-ab-label span {
+  color: #6b6e74;
+}
+
+/* --------------------------------------------------------------------------
+   Work — "Every project, an open tab" (components/WorkTabs)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .wt {
+  --wt-ink: #f2f2f3;
+  --wt-bg: #0b0b0c;
+  --wt-text: #a9acb2;
+  --wt-faint: #6b6e74;
+  --wt-line: rgba(255, 255, 255, 0.14);
+  /* a dark-mode browser; the sites inside stay as they really are */
+  --wt-win: #1d1e21;
+  --wt-strip: #17181a;
+  --wt-tabbg: #2a2b2f;
+  --wt-tabtext: #9a9da3;
+  --wt-tabon: #f2f2f3;
+  --wt-barbg: #2a2b2f;
+  --wt-url: #1b1c1f;
+  --wt-urltext: #e4e5e7;
+  --wt-dim: #7d8086;
+}
+:root[data-theme="dark"] .wt-stage::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
+}
+:root[data-theme="dark"] .wt-win,
+:root[data-theme="dark"] .wt-mini {
+  box-shadow: 0 60px 100px -40px rgba(0, 0, 0, 0.85), 0 20px 40px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="dark"] .wt-bar {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .wt-plus:hover,
+:root[data-theme="dark"] .wt-arrow:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="dark"] .wt-cta:not(.wt-cta--red):not(.wt-cta--ghost) {
+  background: #f2f2f3;
+  color: #0b0b0c !important;
+}
+:root[data-theme="dark"] .wt-chip[aria-selected="true"] {
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Work — the archive and the case-study pages
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .pa {
+  --pa-bg: #0b0b0c;
+  --pa-ink: #f2f2f3;
+  --pa-muted: #a9acb2;
+  --pa-faint: #6b6e74;
+}
+:root[data-theme="dark"] .pa__chip {
+  color: #a9acb2;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root[data-theme="dark"] .pa__chip:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+:root[data-theme="dark"] .pa__chip[aria-pressed="true"] {
+  background: #f2f2f3;
+  border-color: #f2f2f3;
+  color: #0b0b0c;
+}
+:root[data-theme="dark"] .pa-btn--ink {
+  background: #0b0b0c;
+}
+:root[data-theme="dark"] .pa-cursor__dot {
+  background: #f2f2f3;
+}
+
+:root[data-theme="dark"] .case-btn {
+  background: #f2f2f3;
+  color: #0b0b0c;
+}
+:root[data-theme="dark"] .case-btn--ghost {
+  background: transparent;
+  color: var(--fg);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   Contact — the letter (paper stays paper)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .cl {
+  --cl-bg: #0b0b0c;
+  --cl-ink: #f2f2f3;
+  --cl-text: #d6d8dc;
+  --cl-mute: #9a9da3;
+  --cl-faint: #6b6e74;
+  --cl-line: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="dark"] .cl .cl-letter,
+:root[data-theme="dark"] .cl .cl-env,
+:root[data-theme="dark"] .cl .cl-done {
+  --cl-ink: #0a0a0a;
+  --cl-text: #2a2a2a;
+  --cl-mute: #666666;
+  --cl-faint: #a3a3a3;
+  --cl-line: rgba(10, 10, 10, 0.12);
+}
+:root[data-theme="dark"] .cl-lede,
+:root[data-theme="dark"] .cl-steps li {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .cl-amb i {
+  opacity: 0.05;
+}
+
+/* --------------------------------------------------------------------------
+   404
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .notfound-home-btn {
+  background: linear-gradient(180deg, #f4f4f5, #d9dadc);
+  color: #0b0b0c;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}

@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Page flow: scroll past the end of a page and you pull the next one up, as
+   a light sheet rising from the bottom edge. Scoped to .pf-.
+   ========================================================================== */
+
+.pf {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* above the fixed header (100) */
+  pointer-events: none;
+}
+/* while the sheet is up it owns the screen: no clicks or touch-scrolling through it */
+.pf[data-phase="cover"],
+.pf[data-phase="nav"],
+.pf[data-phase="reveal"] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: progress;
+}
+
+/* the next page's sheet: the site's paper tone, so it hands over seamlessly */
+.pf-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1; /* rises over the cue */
+  height: 100%;
+  background: #f4f4f4;
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.28), 0 -2px 0 rgba(255, 255, 255, 0.6) inset;
+  transform: translate3d(0, 100vh, 0);
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.pf-sheet__grip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.16);
+  transition: opacity 0.25s ease;
+}
+/* once the sheet fills the screen the grip has done its job */
+.pf[data-phase="nav"] .pf-sheet__grip,
+.pf[data-phase="reveal"] .pf-sheet__grip {
+  opacity: 0;
+}
+
+/* ---- "keep scrolling" cue: sits at the foot of the page, the sheet slides over it ---- */
+.pf-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: rgba(244, 244, 244, 0.85);
+  font: 500 10.5px/1 var(--font-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate3d(-50%, 0, 0);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s, background-color 0.25s ease;
+}
+.pf[data-end="true"] .pf-hint {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.45s ease, visibility 0s, background-color 0.25s ease;
+}
+.pf[data-phase="cover"] .pf-hint,
+.pf[data-phase="nav"] .pf-hint,
+.pf[data-phase="reveal"] .pf-hint {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+.pf-hint:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.pf-hint:focus-visible {
+  outline: 2px solid #ff4433;
+  outline-offset: 3px;
+}
+.pf-hint i {
+  font-style: normal;
+  color: #ff4433;
+  animation: pf-bob 1.6s ease-in-out infinite;
+}
+@keyframes pf-bob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-hint i {
+    animation: none;
+  }
+}
