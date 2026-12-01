@@ -9,21 +9,10 @@ import Footer from '@/components/Footer/Footer';
 import HeroDotPrint from '@/components/HeroDotPrint';
 import ServicesDots from '@/components/ServicesDots';
 import ManifestoCards from '@/components/ManifestoCards';
+import GlassTools from '@/components/GlassTools';
 import { crimson, inter, mono } from './fonts';
 import './Home.css';
 
-// official full-colour marks (Devicon), served from /public/images/tech
-const techList = [
-	{ name: 'Python', logo: '/images/tech/python.svg' },
-	{ name: 'PHP', logo: '/images/tech/php.svg' },
-	{ name: 'WordPress', logo: '/images/tech/wordpress.svg' },
-	{ name: 'Flutter', logo: '/images/tech/flutter.svg' },
-	{ name: 'Figma', logo: '/images/tech/figma.svg' },
-	{ name: 'Photoshop', logo: '/images/tech/photoshop.svg' },
-	{ name: 'Canva', logo: '/images/tech/canva.svg' },
-	{ name: 'Tableau', logo: '/images/tech/tableau.svg' },
-	{ name: 'Power BI', logo: '/images/tech/powerbi.svg' },
-];
 const metrics = [ { v: 20, l: 'Projects' }, { v: 10, l: 'Clients' }, { v: 2700, l: 'Designs Delivered' }, { v: 5, l: 'Years' } ];
 const process = [
 	{ n: '01', t: 'Discover', d: 'Understanding your business, audience and goals.',
@@ -162,17 +151,8 @@ export default function HomePage() {
 
 			<ServicesDots className={`${crimson.variable} ${inter.variable} ${mono.variable}`} />
 
-			<section className="tech">
-				<div className="eyebrow reveal">Technology, Perfectly Executed</div>
-				<div className="tech-row">
-					{techList.map((t, i) => (
-						<div key={t.name} className="tech-pill" style={{ animationDelay: `${i * 0.15}s` }}>
-							<img className="tech-icon" src={t.logo} alt="" width={36} height={36} />
-							<span className="tech-name">{t.name}</span>
-						</div>
-					))}
-				</div>
-			</section>
+			{/* "The tools behind the work.": glass bar with red ink (components/GlassTools) */}
+			<GlassTools className={mono.variable} />
 
 			<section className="metrics">
 				<div className="eyebrow reveal">The Metrics</div>

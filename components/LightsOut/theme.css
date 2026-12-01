@@ -180,6 +180,17 @@ body {
   background: var(--fg);
 }
 
+/* the glass tools bar: darker glass, softer light (the ink stays coral) */
+:root[data-theme="dark"] .gt {
+  --gt-glass: rgba(255, 255, 255, 0.1);
+  --gt-glass-2: rgba(255, 255, 255, 0.03);
+  --gt-edge: rgba(255, 255, 255, 0.55);
+  --gt-dots: rgba(255, 255, 255, 0.1);
+  --gt-shadow: rgba(0, 0, 0, 0.7);
+  --gt-sheen: rgba(255, 255, 255, 0.12);
+  --gt-spec: rgba(255, 255, 255, 0.12);
+}
+
 :root[data-theme="dark"] .home-page .metric,
 :root[data-theme="dark"] .about-page .info-badge {
   background: rgba(30, 31, 34, 0.6);

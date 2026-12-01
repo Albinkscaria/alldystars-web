@@ -14,7 +14,7 @@ Studio website for **alldystars**, a design studio run by Joyal K Scaria (design
 
 | Page | Route | What's on it |
 |---|---|---|
-| Home | `/` | dot-matrix hero → "Every card has two sides" manifesto (two tilting business cards) → "Five disciplines" dot section (pinned) → tech cards (9) → metrics → design-process timeline (scroll-scrubbed) → footer |
+| Home | `/` | dot-matrix hero → "Every card has two sides" manifesto (two tilting business cards) → "Five disciplines" dot section (pinned) → "The tools behind the work." glass tools bar (`components/GlassTools`, 9 tools) → metrics → design-process timeline (scroll-scrubbed) → footer |
 | Services | `/services` | Dot-matrix hero with a 5-link index → "design canvas" section (pinned, camera flies between 5 artboards) → CTA block → footer |
 | About | `/about` | Hero → statement → vision quote → "names as windows" founders section (pinned) → CTA → footer |
 | Contact | `/contact` | "Write us a letter" form (fill-in-the-blank letter that folds into an envelope and drops into a slot) → footer |
@@ -76,7 +76,7 @@ app/
   globals.css           design tokens, header (pill nav at every width), CTA block, footer
   fonts.js              next/font definitions shared by the sections (see Fonts)
   template.jsx          page fade-in wrapper (opacity only; see Gotchas)
-  page.jsx + Home.css   home; also holds the tech list, metrics and process timeline
+  page.jsx + Home.css   home; also holds the metrics and process timeline (the tools list is `components/GlassTools/tools.js`)
   services/             page.jsx + Services.css
   about/                page.jsx (metadata + fonts) → AboutContent.jsx (client) + About.css
   contact/              page.jsx (EmailJS sender + cursor) + Contact.css
@@ -97,7 +97,7 @@ components/
   PageFlow/             scroll past the end of a page → the next page
   LightsOut/            dark mode: hanging lamp (768px+), header wall switch (phones), theme.css
 public/
-  images/tech/*.svg     tech-card logos (Devicon v2.16.0 + hand-drawn Tableau/Power BI)
+  images/tech/*.svg     glass tools bar logos (Devicon v2.16.0 + hand-drawn Tableau/Power BI)
   founders/*.webp       founder portraits (1200×1560, upscaled from small originals)
   services/*.webp       images used inside the services artboards
   images/fonts/Aniyah.ttf, fonts/open-sauce-sans-400.woff
