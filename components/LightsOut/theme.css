@@ -73,8 +73,10 @@ body {
 :root[data-theme="dark"] .site-header.scrolled {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
+/* black type turns white; hue-rotate puts the blue script and red dot back
+   to blue and red after the invert */
 :root[data-theme="dark"] .site-header .logo img {
-  filter: grayscale(1) invert(1);
+  filter: invert(1) hue-rotate(180deg);
 }
 :root[data-theme="dark"] .site-header nav.links {
   background-color: #1a1b1e;

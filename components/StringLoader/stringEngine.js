@@ -54,20 +54,28 @@ function buildPortions(count) {
   return portions.slice(0, count);
 }
 
-// The header shows logo.png with `filter: grayscale(1)` (plus `invert(1)` in
-// dark mode). Bake the same look once, so the landing matches it exactly.
+// The header shows logo.png in its own colours, and in dark mode with
+// `filter: invert(1) hue-rotate(180deg)` (components/LightsOut/theme.css).
+// Bake the same look once, so the landing matches it exactly. The maths is
+// the CSS filter spec's own (sRGB), not ctx.filter, which older Safari lacks.
+const HUE_180 = [-0.574, 1.43, 0.144, 0.426, 0.43, 0.144, 0.426, 1.43, -0.856];
 function bakeLogo(img, dark) {
   const c = document.createElement("canvas");
   c.width = img.naturalWidth;
   c.height = img.naturalHeight;
   const g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(img, 0, 0);
+  if (!dark) return c;
   const data = g.getImageData(0, 0, c.width, c.height);
   const px = data.data;
+  const m = HUE_180;
   for (let i = 0; i < px.length; i += 4) {
-    let v = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
-    if (dark) v = 255 - v;
-    px[i] = px[i + 1] = px[i + 2] = v;
+    const r = 255 - px[i];
+    const gr = 255 - px[i + 1];
+    const b = 255 - px[i + 2];
+    px[i] = m[0] * r + m[1] * gr + m[2] * b; // the typed array clamps to 0–255
+    px[i + 1] = m[3] * r + m[4] * gr + m[5] * b;
+    px[i + 2] = m[6] * r + m[7] * gr + m[8] * b;
   }
   g.putImageData(data, 0, 0);
   return c;

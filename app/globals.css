@@ -202,10 +202,19 @@ a{ color:inherit; }
   padding:4px 10px 4px 0;
   border-radius:999px;
 }
-/* height is the one thing worth tuning by eye once the real file is in place —
-   the source image has a lot of empty space above the wordmark for the script
-   flourish, so fitting purely by width can end up tiny/cramped */
-.site-header .logo img{ height:44px; width:auto; display:block; filter:grayscale(1); }
+/* The logo in its own colours (blue script, red dot). logo.png (625×375) has
+   empty space round the wordmark: ink only fills rows 50–246 and columns from
+   26. --logo-h sizes the whole image; the negative margins pull that empty
+   space out of the layout, so the header only makes room for the visible
+   wordmark. The <img> keeps the PNG's full box, which the first-visit loader
+   lands on (components/StringLoader/logoPath.js uses the PNG's own size). */
+.site-header .logo{ --logo-h:84px; }
+.site-header .logo img{
+  height:var(--logo-h); width:auto; display:block;
+  margin:calc(var(--logo-h) * -0.133) 0 calc(var(--logo-h) * -0.341) calc(var(--logo-h) * -0.069);
+  /* the empty margins hang outside the link: never let them catch clicks */
+  pointer-events:none;
+}
 
 /* smaller neumorphic pill buttons nested inside one big pill of the same
    color/shadow recipe — design from Uiverse.io by barisdogansutcu, in a
@@ -251,7 +260,7 @@ a{ color:inherit; }
 @media (max-width:600px){
   .site-header{ flex-direction:column; gap:4px; padding:6px 12px 8px; }
   .site-header .logo{ padding:0; }
-  .site-header .logo img{ height:36px; }
+  .site-header .logo{ --logo-h:68px; }
   .site-header nav.links{ gap:2px; padding:3px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
   .site-header nav.links::-webkit-scrollbar{ display:none; }
   .site-header nav.links a{ font-size:9.5px; letter-spacing:.03em; padding:6px 9px; }
