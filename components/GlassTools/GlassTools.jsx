@@ -35,6 +35,7 @@ export default function GlassTools({
   const inkRef = useRef(null);
   const shownRef = useRef(shown);
   const firstScrollRef = useRef(true);
+  const hintRef = useRef(null);
 
   // Groups as runs of neighbouring tools, for the labels above the bar.
   const groups = useMemo(() => {
@@ -121,6 +122,55 @@ export default function GlassTools({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scroller.scrollTo({ left, behavior: first || reduced ? "auto" : "smooth" });
   }, [selected]);
+
+  // Swipe cue (only when the strip is wider than the screen, i.e. phones):
+  // flags on the section drive the edge fades and the "swipe" hint, and the
+  // hint's thumb follows the strip. Written straight to the DOM, no re-render.
+  // The hint hides once the visitor has swiped (or tapped a tool).
+  useEffect(() => {
+    const section = sectionRef.current;
+    const scroller = scrollerRef.current;
+    const hint = hintRef.current;
+    if (!section || !scroller) return;
+    let touched = false;
+    let startLeft = null;
+    const update = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      const scrolls = max > 1;
+      const x = scroller.scrollLeft;
+      section.toggleAttribute("data-scrolls", scrolls);
+      section.toggleAttribute("data-more-left", scrolls && x > 2);
+      section.toggleAttribute("data-more-right", scrolls && x < max - 2);
+      if (hint && scrolls) {
+        hint.style.setProperty("--gt-thumb", (scroller.clientWidth / scroller.scrollWidth).toFixed(3));
+        hint.style.setProperty("--gt-p", (x / max).toFixed(3));
+      }
+    };
+    const onScroll = () => {
+      update();
+      if (!touched) return;
+      if (startLeft === null) startLeft = scroller.scrollLeft;
+      if (Math.abs(scroller.scrollLeft - startLeft) > 24) section.setAttribute("data-swiped", "");
+    };
+    const onTouch = () => {
+      touched = true;
+      startLeft = scroller.scrollLeft;
+    };
+    update();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("pointerdown", onTouch, { passive: true });
+    scroller.addEventListener("touchstart", onTouch, { passive: true });
+    scroller.addEventListener("wheel", onTouch, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(scroller);
+    return () => {
+      ro.disconnect();
+      scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("pointerdown", onTouch);
+      scroller.removeEventListener("touchstart", onTouch);
+      scroller.removeEventListener("wheel", onTouch);
+    };
+  }, []);
 
   const onPointerMove = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -240,6 +290,16 @@ export default function GlassTools({
           </div>
         </div>
         <span className="gt-sheen" aria-hidden="true" />
+      </div>
+
+      {/* phones: shows that the strip swipes (hidden when the bar fits) */}
+      <div ref={hintRef} className="gt-swipe" aria-hidden="true">
+        <span className="gt-swipe-arrow">‹</span>
+        <span className="gt-swipe-text">Swipe for all tools</span>
+        <span className="gt-swipe-arrow">›</span>
+        <span className="gt-swipe-bar">
+          <span className="gt-swipe-thumb" />
+        </span>
       </div>
 
       <div id={panelId} className="gt-desc" role="tabpanel" aria-labelledby={`${uid}-tab-${tools[selected].id}`}>

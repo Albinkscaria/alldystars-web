@@ -311,8 +311,13 @@
   .gt-shell,
   .gt-icon,
   .gt-name,
-  .gt-desc {
+  .gt-desc,
+  .gt-swipe {
     opacity: 0;
+  }
+  .gt[data-inview] .gt-swipe {
+    opacity: 1;
+    transition: opacity 0.6s ease 1.6s;
   }
   .gt-word {
     transform: translateY(22px);
@@ -386,6 +391,105 @@
   }
 }
 
+/* ───────────── Swipe cue (only while the strip is wider than the screen) ─────────────
+   GlassTools sets data-scrolls / data-more-left / data-more-right / data-swiped
+   on the section. */
+.gt-swipe {
+  display: none;
+}
+.gt[data-scrolls] .gt-swipe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 8px;
+  margin-top: 18px;
+  font: 500 11px/1 var(--gt-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gt-mute);
+}
+.gt-swipe-text,
+.gt-swipe-arrow {
+  transition: opacity 0.4s ease;
+}
+.gt-swipe-arrow {
+  font: 400 15px/1 var(--gt-sans);
+  letter-spacing: 0;
+  color: var(--gt-accent);
+}
+/* the little scroll track under the words: its thumb follows the strip */
+.gt-swipe-bar {
+  position: relative;
+  flex: 0 0 64px;
+  height: 3px;
+  margin: 0 calc(50% - 32px);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--gt-rule);
+}
+.gt-swipe-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--gt-thumb, 0.3) * 100%);
+  border-radius: inherit;
+  background: var(--gt-accent);
+  transform: translateX(calc(var(--gt-p, 0) * (1 / var(--gt-thumb, 0.3) - 1) * 100%));
+}
+/* once they've swiped, the words go; the track stays as a position marker */
+.gt[data-swiped] .gt-swipe-text,
+.gt[data-swiped] .gt-swipe-arrow {
+  opacity: 0;
+}
+/* soft fades on the sides that have more tools beyond them */
+.gt[data-scrolls] .gt-scroller {
+  --gt-fl: 0px;
+  --gt-fr: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gt-fl), #000 calc(100% - var(--gt-fr)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--gt-fl), #000 calc(100% - var(--gt-fr)), transparent);
+}
+.gt[data-more-left] .gt-scroller {
+  --gt-fl: 40px;
+}
+.gt[data-more-right] .gt-scroller {
+  --gt-fr: 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gt[data-scrolls]:not([data-swiped]) .gt-swipe-arrow:first-child {
+    animation: gt-arrow-l 1.6s ease-in-out infinite;
+  }
+  .gt[data-scrolls]:not([data-swiped]) .gt-swipe-arrow:nth-child(3) {
+    animation: gt-arrow-r 1.6s ease-in-out infinite;
+  }
+  /* one nudge of the strip after the entrance, so it reads as movable */
+  .gt[data-inview][data-more-right]:not([data-swiped]) .gt-track {
+    animation: gt-nudge 1.5s cubic-bezier(0.45, 0, 0.2, 1) 2.3s 1 both;
+  }
+}
+@keyframes gt-arrow-l {
+  50% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes gt-arrow-r {
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes gt-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateX(-36px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
 /* ───────────── Narrow screens: the bar becomes a swipeable strip ───────────── */
 @media (max-width: 899px) {
   .gt-groups {
@@ -413,7 +517,7 @@
     scroll-snap-align: center;
   }
   .gt-desc {
-    margin-top: 28px;
+    margin-top: 22px;
     padding: 0 8px;
   }
   .gt-line {

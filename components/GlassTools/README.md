@@ -42,5 +42,11 @@ Mounted in `app/page.jsx` as `<GlassTools className={mono.variable} />`. The cla
   - Clicking, tapping or keyboard focus selects a tool.
   - The tools are a proper tab list: Arrow keys, Home and End move between them.
 - **Under 900 px:** the bar becomes a swipeable strip, and the selected tool scrolls to the centre. The group labels are hidden.
+- **Swipe cue:** this shows only while the strip is wider than the screen, which the component checks itself; desktop never sees it.
+  - **Label:** "‹ Swipe for all tools ›" sits under the bar, with a small coral indicator that follows the strip's position.
+  - **Fades:** soft fades appear on the sides that have more tools.
+  - **Nudge:** the strip nudges once after the entrance.
+  - **After a swipe:** the words fade out and the indicator stays.
+  - **Flags:** the section carries `data-scrolls`, `data-more-left`, `data-more-right` and `data-swiped`.
 - **Reduced motion:** there is no entrance, no sheen and no animation loop. The ink jumps instead of flowing.
 - **Performance:** the ink is five SVG circles under one goo filter, and its loop runs only while the section is on screen.
