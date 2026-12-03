@@ -18,7 +18,7 @@ Studio website for **alldystars**, a design studio run by Joyal K Scaria (design
 | Services | `/services` | Dot-matrix hero with a 5-link index → "design canvas" section (pinned, camera flies between 5 artboards) → CTA block → footer |
 | About | `/about` | Hero → statement → vision quote → "names as windows" founders section (pinned) → CTA → footer |
 | Contact | `/contact` | "Write us a letter" form (fill-in-the-blank letter that folds into an envelope and drops into a slot) → footer |
-| Work | `/projects` | "Every project, an open tab" (`components/WorkTabs`): a browser window pinned with CSS sticky on desktop, whose tabs are the projects and whose full-page screenshots scroll inside it; a swipeable strip of cards on phones. Live projects: **CBSE Maths World** and **Bridgeway International** (both Web). |
+| Work | `/projects` | "Every project, an open tab" (`components/WorkTabs`): a browser window pinned with CSS sticky on desktop, whose tabs are the projects and whose full-page screenshots scroll inside it; a swipeable strip of cards on phones. Live projects: **CBSE Maths World** and **Bridgeway International** (both Web). Bridgeway is a stand-in name: the client's real name was removed from the text and painted out of both screenshots (`public/work/bridgeway-international/`). |
 | Case study | `/projects/<id>` | One page per **live** project: full-screen cover with a **Close ×** button (also Esc), then "case study coming soon". Other ids 404. |
 | 404 | any unknown route | Custom not-found page |
 

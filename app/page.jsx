@@ -13,7 +13,7 @@ import GlassTools from '@/components/GlassTools';
 import { crimson, inter, mono } from './fonts';
 import './Home.css';
 
-const metrics = [ { v: 20, l: 'Projects' }, { v: 10, l: 'Clients' }, { v: 2700, l: 'Designs Delivered' }, { v: 5, l: 'Years' } ];
+const metrics = [ { v: 20, l: 'Projects' }, { v: 10, l: 'Clients' }, { v: 5, l: 'Years' } ];
 const process = [
 	{ n: '01', t: 'Discover', d: 'Understanding your business, audience and goals.',
 		icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-5.6-5.6"/></svg>' },

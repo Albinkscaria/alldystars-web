@@ -3,7 +3,7 @@
 .home-page .hdp{ --hdp-top:var(--header-h, 68px); }
 
 .home-page .metrics{ padding:40px 5vw 160px; position:relative; }
-.home-page .metrics-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:40px; }
+.home-page .metrics-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:40px; }
 /* real glassmorphism, not the nav pills' flat neumorphic shadow trick —
    translucent + blurred + a diagonal shine sweep, since blur alone reads
    as nothing on this section's flat white background: the shine and the
@@ -51,7 +51,11 @@
 .home-page .digit-strip span{ height:1em; line-height:1; display:block; text-align:center; }
 @media (prefers-reduced-motion: reduce){ .home-page .digit-strip{ transition:none; } }
 .home-page .metric-label{ font-family:'Open Sauce Sans',sans-serif; font-size:var(--text-caption); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
-@media (max-width:860px){ .home-page .metrics-grid{ grid-template-columns:repeat(2,1fr); gap:14px; } }
+@media (max-width:860px){
+  .home-page .metrics-grid{ grid-template-columns:repeat(2,1fr); gap:14px; }
+  /* an odd last box spans the row instead of sitting alone in half of it */
+  .home-page .metric:last-child:nth-child(odd){ grid-column:1 / -1; }
+}
 
 .home-page .process{ padding:60px 5vw 180px; }
 .home-page .process-wrap{ display:grid; grid-template-columns:340px 1fr; gap:80px; align-items:start; }
