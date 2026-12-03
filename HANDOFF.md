@@ -258,10 +258,10 @@ Specific behaviour:
 
 | Commit | Change |
 |---|---|
-| `54555ed` | Glass tools: swipe hint on phones (pushed as fresh commits after the GitHub wipe; see README.md) |
-| `646bbc2` | Home: glass tools bar replaces the tech cards |
-| `30c84b8` | Header logo in its original colours, twice the size |
-| `e7fa402` | Fresh commit of the whole site on top of the wiped repo (adds StringLoader, WorkTabs) |
+| `46adcd2` | Glass tools: swipe hint on phones (pushed as fresh commits after the GitHub wipe; see README.md) |
+| `2dd70ac` | Home: glass tools bar replaces the tech cards |
+| `501af69` | Header logo in its original colours, twice the size |
+| `baab5d3` | Fresh commit of the whole site on top of the wiped repo (adds StringLoader, WorkTabs) |
 | `9458f02` | Work page "archive" with the first two projects, case-study pages with Close, home manifesto cards, marquee strip removed |
 | `7b17d77` | HANDOFF.md and CLAUDE.md |
 | `b75b3bb` | Dot-matrix hero replaces the background videos (videos deleted) |
