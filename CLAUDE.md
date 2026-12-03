@@ -8,6 +8,8 @@ Studio site for alldystars, built with Next.js 16 App Router, React 18, plain CS
 - **`npm run dev`:** runs at http://localhost:3000. The user usually has it running already, so check before starting another.
 - **`npm run build`:** run it after every change. It must show "Compiled successfully" with no errors before you report work as done.
 - **Pushing:** commit and push only when the user asks. They deploy by pushing to `master`; Vercel builds from GitHub.
+  - **Never push local `master` as it is.** GitHub's history was wiped on 2026-11-27. Build a fresh commit on top of `origin/master` and push it without force; the exact steps are in README.md, section 2.
+- **Project record:** README.md has the overview and the full history of changes. Add a row to its history table after each push.
 
 ## Rules for this codebase
 - **Site palette:** black and white plus the coral accent `#FF4433` (`--coral-text`). The script blue `#211AE0` (`--indigo-text`) is used sparingly.
@@ -29,7 +31,7 @@ Studio site for alldystars, built with Next.js 16 App Router, React 18, plain CS
   Copy the pattern in `components/ServicesCanvas/ServicesCanvas.jsx`.
 - **No transforms on page wrappers:** never put a `transform` on `.page-transition` or another ancestor of fixed or pinned elements.
 - **Sideways overflow:** use `overflow-x: clip` (not `hidden`) for sideways bleed, so sticky and pinned sections keep working.
-- **Scoped CSS:** each component scopes its CSS under one prefix (`.sc-`, `.sd-`, `.fn-`, `.cl-`, `.hdp-`, `.mc-`, `.pa-`). Keep new styles scoped the same way.
+- **Scoped CSS:** each component scopes its CSS under one prefix (`.sc-`, `.sd-`, `.fn-`, `.cl-`, `.hdp-`, `.mc-`, `.pa-`, `.gt-`). Keep new styles scoped the same way.
 - **Responsive:** every visual change must work from 320 px phones to 2560 px screens, including phones held sideways. Check for sideways overflow and overlapping text.
 - **React 19 under Next 16:** `inert` and other boolean DOM props take `true`/`false`, not `""`.
 - **Outside code:** when the user supplies components, read them fully first. Adapt them to the site:

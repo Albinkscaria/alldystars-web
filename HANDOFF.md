@@ -6,7 +6,7 @@ Studio website for **alldystars**, a design studio run by Joyal K Scaria (design
 
 **Hosting:** **Vercel**, deployed from the `master` branch of `github.com/Albinkscaria/alldystars-web`. Every push to `master` deploys.
 
-> `README.md` is out of date. It describes an `AboutIntro` component that no longer exists. Trust this file and the code instead.
+> `README.md` is the project record: an overview, how to push after the GitHub wipe, and the full history of changes. This file holds the technical detail.
 
 ---
 
@@ -18,8 +18,8 @@ Studio website for **alldystars**, a design studio run by Joyal K Scaria (design
 | Services | `/services` | Dot-matrix hero with a 5-link index → "design canvas" section (pinned, camera flies between 5 artboards) → CTA block → footer |
 | About | `/about` | Hero → statement → vision quote → "names as windows" founders section (pinned) → CTA → footer |
 | Contact | `/contact` | "Write us a letter" form (fill-in-the-blank letter that folds into an envelope and drops into a slot) → footer |
-| Work | `/projects` | "The archive.": projects as folders in a studio drawer (live files peek out and open with a cover zoom; sealed files are taped; the last red file links to Contact). Live projects: **CBSE Maths World** and **Bridgeway International** (both Web); two sealed placeholders (Graphic, Data). |
-| Case study | `/projects/<id>` | One page per **live** archive file: full-screen cover with a **Close ×** button (also Esc), then "case study coming soon". Other ids 404. |
+| Work | `/projects` | "Every project, an open tab" (`components/WorkTabs`): a browser window pinned with CSS sticky on desktop, whose tabs are the projects and whose full-page screenshots scroll inside it; a swipeable strip of cards on phones. Live projects: **CBSE Maths World** and **Bridgeway International** (both Web). |
+| Case study | `/projects/<id>` | One page per **live** project: full-screen cover with a **Close ×** button (also Esc), then "case study coming soon". Other ids 404. |
 | 404 | any unknown route | Custom not-found page |
 
 Everything is responsive and was checked in Chrome from 320 px phones to 2560 px monitors. It hasn't been checked in Safari or Firefox, or on real devices.
@@ -80,7 +80,7 @@ app/
   services/             page.jsx + Services.css
   about/                page.jsx (metadata + fonts) → AboutContent.jsx (client) + About.css
   contact/              page.jsx (EmailJS sender + cursor) + Contact.css
-  projects/             Work page (page.jsx + Projects.css) → ProjectsArchive
+  projects/             Work page (page.jsx + Projects.css) → WorkTabs
   projects/[slug]/      case-study page for each live archive file (static, dynamicParams = false)
   api/contact/route.js  Resend email route (honeypot, rate limit, validation)
 components/
@@ -249,9 +249,8 @@ Specific behaviour:
 - **Founder photos:** upscaled from 536 px originals. Original camera photos at 1200 px or wider would look sharper.
 - **Tableau and Power BI logos:** simplified drawings. Replace `public/images/tech/tableau.svg` and `powerbi.svg` with the official assets if needed.
 - **Favicon:** none, so `/favicon.ico` returns 404.
-- **Social links:** the LinkedIn link in the footer and contact dock is `#`.
+- **Social links:** the footer's Instagram (`instagram.com/alldystars_`) and LinkedIn (`linkedin.com/company/alldystars`) links are in `components/Footer/Footer.jsx`.
 - **Browser and device coverage:** not tested in Safari or Firefox, or on real phones (especially touch scrolling on the pinned sections).
-- **README.md:** out of date; rewrite it or point it at this file.
 
 ---
 
@@ -259,6 +258,10 @@ Specific behaviour:
 
 | Commit | Change |
 |---|---|
+| `54555ed` | Glass tools: swipe hint on phones (pushed as fresh commits after the GitHub wipe; see README.md) |
+| `646bbc2` | Home: glass tools bar replaces the tech cards |
+| `30c84b8` | Header logo in its original colours, twice the size |
+| `e7fa402` | Fresh commit of the whole site on top of the wiped repo (adds StringLoader, WorkTabs) |
 | `9458f02` | Work page "archive" with the first two projects, case-study pages with Close, home manifesto cards, marquee strip removed |
 | `7b17d77` | HANDOFF.md and CLAUDE.md |
 | `b75b3bb` | Dot-matrix hero replaces the background videos (videos deleted) |
